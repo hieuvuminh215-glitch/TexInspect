@@ -37,6 +37,16 @@ class QualityMetricsTests(unittest.TestCase):
         self.assertIn("low_information", diagnose_quality(metrics))
         self.assertIn("possibly_blurred", diagnose_quality(metrics))
 
+    def test_dark_and_bright_images_receive_exposure_labels(self) -> None:
+        dark = np.zeros((3, 3), dtype=np.uint8)
+        bright = np.full((3, 3), 255, dtype=np.uint8)
+
+        dark_labels = diagnose_quality(calculate_quality_metrics(dark))
+        bright_labels = diagnose_quality(calculate_quality_metrics(bright))
+
+        self.assertIn("too_dark", dark_labels)
+        self.assertIn("too_bright", bright_labels)
+
     def test_saved_artifacts_match_the_module_one_contract(self) -> None:
         gray = np.array([[10, 20], [30, 40]], dtype=np.uint8)
         report = analyze_image(gray, "raw_img.jpg")
